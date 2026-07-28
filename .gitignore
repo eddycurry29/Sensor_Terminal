@@ -1,0 +1,24 @@
+# STM32工程编译文件夹
+build/
+Build/
+cmake-build-*
+ninja_deps/
+Debug/
+
+# CubeMX 临时缓存文件
+mx.scratch
+*.ioc.bak
+.mxproject/
+
+# VSCode / EIDE 编辑器缓存
+.vscode/
+.clangd/
+bundles*.store.json
+ide.store.json
+c_cpp_properties.json
+settings.json
+
+# 系统无关文件
+.DS_Store
+Thumbs.db
+*.log
