@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "i2c.h"
+#include "oled.font.h"
 #include "stm32f103xb.h"
 #include "stm32f1xx_hal_def.h"
 #include "stm32f1xx_hal_tim.h"
@@ -32,7 +33,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <sys/_intsup.h>
-#include "display_task.h"
+#include "oled.h"
 #include "log_task.h"
 #include "sensor_task.h"
 /* Forward declarations for symbols defined in other modules */
@@ -110,10 +111,9 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-   HAL_Init();
+  HAL_Init();
   /* USER CODE BEGIN Init */
-  Display_Init();
-  Sensor_Init();
+
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -131,6 +131,8 @@ int main(void)
   MX_USART1_UART_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
+  OLED_Init();
+  Sensor_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -142,7 +144,12 @@ int main(void)
     {
     MPU6050_Flag=0;
     Sensor_ReadData();
-    Display_Progress();
+    OLED_ShowSignedNum(2,1, Ax, 6);
+    OLED_ShowSignedNum(3,1, Ay, 6);
+    OLED_ShowSignedNum(4,1, Az, 6);
+    OLED_ShowSignedNum(2,9, Gx, 6);
+    OLED_ShowSignedNum(3,9, Gy, 6);
+    OLED_ShowSignedNum(4,9, Gz, 6);
     printf("x=%d\n,y=%d\n,z=%d\n", Ax, Ay, Az);
     printf("x=%d\n,y=%d\n,z=%d\n", Gx, Gy, Gz);
     }

@@ -47,7 +47,6 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Drivers/Src/oled.c
     Drivers/Src/MPU6050.c
     Drivers/Src/W25Q64.c
-    App/Src/display_task.c
     App/Src/log_task.c
     App/Src/sensor_task.c
     # Add user sources here
