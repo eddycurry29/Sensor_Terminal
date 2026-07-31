@@ -3,7 +3,9 @@
 #include "stm32f103xb.h"
 #include "stm32f1xx_hal_gpio.h"
 #include "stm32f1xx_hal_i2c.h"
-#include "i2c.h"
+
+extern I2C_HandleTypeDef hi2c2;
+
 #include <stdint.h>
 
 #define MPU6050_Address 0xD0

@@ -25,17 +25,19 @@
 #include "stm32f1xx_hal_uart.h"
 #include "tim.h"
 #include "gpio.h"
-#include "oled.h"
-#include "MPU6050.h"
 #include "usart.h"
 #include "spi.h"
+/* Private includes ----------------------------------------------------------*/
+/* USER CODE BEGIN Includes */
 #include <stdint.h>
 #include <stdio.h>
 #include <sys/_intsup.h>
-#include "W25Q64.h"
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
-#define Add 0x000000
+#include "display_task.h"
+#include "log_task.h"
+#include "sensor_task.h"
+/* Forward declarations for symbols defined in other modules */
+Recall_Data Data;
+uint8_t Receive[14];
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,7 +47,6 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -56,7 +57,6 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-int16_t Ax,Ay,AZ,Gx,Gy,Gz;
 /* Flag set by timer ISR when new sensor read should occur */
 volatile uint8_t MPU6050_Flag = 0;
 volatile uint16_t CNT=0;
@@ -111,16 +111,16 @@ int main(void)
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
    HAL_Init();
-
   /* USER CODE BEGIN Init */
-
+  Display_Init();
+  Sensor_Init();
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
+  
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -131,8 +131,6 @@ int main(void)
   MX_USART1_UART_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  OLED_Init();
-  MPU6050_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -143,57 +141,25 @@ int main(void)
     if(MPU6050_Flag==1)
     {
     MPU6050_Flag=0;
-    MPU6050_Read_ACCEL(&Ax, &Ay, &AZ);
-    MPU6050_Read_GYRO(&Gx, &Gy, &Gz);
-    OLED_ShowSignedNum(2,1, Ax, 6);
-    OLED_ShowSignedNum(3,1, Ay, 6);
-    OLED_ShowSignedNum(4,1, AZ, 6);
-    OLED_ShowSignedNum(2,9, Gx, 6);
-    OLED_ShowSignedNum(3,9,Gy, 6);
-    OLED_ShowSignedNum(4,9, Gz, 6);
-    printf("x=%d\n,y=%d\n,z=%d\n", Ax, Ay, AZ);
+    Sensor_ReadData();
+    Display_Progress();
+    printf("x=%d\n,y=%d\n,z=%d\n", Ax, Ay, Az);
     printf("x=%d\n,y=%d\n,z=%d\n", Gx, Gy, Gz);
     }
     // 写入
     if(CNT_Flag==1)
     {
-    OLED_ShowSignedNum(2,1, CNT, 6);
-    uint8_t Data[14];
-    Data[0] = Ax & 0xFF;
-    Data[1] = (Ax >> 8) & 0xFF;
-    Data[2] = Ay & 0xFF;
-    Data[3] = (Ay >> 8) & 0xFF;
-    Data[4] = AZ & 0xFF;
-    Data[5] = (AZ >> 8) & 0xFF;
-    Data[6] = Gx & 0xFF;
-    Data[7] = (Gx >> 8) & 0xFF;
-    Data[8] = Gy & 0xFF;
-    Data[9] = (Gy >> 8) & 0xFF;
-    Data[10]= Gz & 0xFF;
-    Data[11]= (Gz >> 8) & 0xFF;
-    Data[12]= 0xAA;
-    Data[13]= 0x55;// 校验标志，也可单独放在最后
-    Flash_EraseSector(Add);   // 写之前先擦除（重要！）
-    Flash_WritePage(Add, Data, 14);
+    Log_Write();
     // 读取
-    uint8_t Receive[14];
-    Flash_ReadData(Add, Receive, 14); 
-    int16_t ax = (int16_t)((Receive[1] << 8)|Receive[0] );
-    int16_t ay = (int16_t)((Receive[3] << 8)|Receive[2]);
-    int16_t az = (int16_t)((Receive[5] << 8)|Receive[4]);
-    int16_t gx = (int16_t)((Receive[7] << 8)|Receive[6]);
-    int16_t gy = (int16_t)((Receive[9] << 8)|Receive[8]);
-    int16_t gz = (int16_t)((Receive[11] << 8)|Receive[10] );
-    OLED_ShowSignedNum(4,9,Receive[12] , 2);
-    OLED_ShowSignedNum(3,9, Receive[13], 2);
-    if(Receive[12]==0xAA&&Receive[13]==0x55)
+    Data=Log_Read();
+    if (Data.Proof_One == 0xAA && Data.Proof_Two == 0x55)
     {
-      OLED_ShowSignedNum(2,1, ax, 6);
-      OLED_ShowSignedNum(3,1, ay, 6);
-      OLED_ShowSignedNum(4,1, az, 6);
-      OLED_ShowSignedNum(2,9, gx, 6);
-      OLED_ShowSignedNum(3,9, gy, 6);
-      OLED_ShowSignedNum(4,9, gz, 6);
+      OLED_ShowSignedNum(2,1, (int32_t)Data.AX, 6);
+      OLED_ShowSignedNum(3,1, (int32_t)Data.AY, 6);
+      OLED_ShowSignedNum(4,1, (int32_t)Data.AZ, 6);
+      OLED_ShowSignedNum(2,9, (int32_t)Data.GX, 6);
+      OLED_ShowSignedNum(3,9, (int32_t)Data.GY, 6);
+      OLED_ShowSignedNum(4,9, (int32_t)Data.GZ, 6);
     }
     CNT_Flag=0;
     }

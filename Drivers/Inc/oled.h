@@ -1,6 +1,8 @@
 #ifndef __OLED_H
 #define __OLED_H
 
+#include <stdint.h>
+
 void OLED_I2C_Init(void);
 void OLED_I2C_Start(void);
 void OLED_I2C_Stop(void);

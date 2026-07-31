@@ -44,14 +44,19 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    Core/Src/oled.c
-    Core/Src/MPU6050.c
-    Core/Src/W25Q64.c
+    Drivers/Src/oled.c
+    Drivers/Src/MPU6050.c
+    Drivers/Src/W25Q64.c
+    App/Src/display_task.c
+    App/Src/log_task.c
+    App/Src/sensor_task.c
     # Add user sources here
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    Drivers/Inc
+    App/Inc
     # Add user defined include paths
 )
 
